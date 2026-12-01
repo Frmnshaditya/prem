@@ -47,7 +47,7 @@ export const OpeningCover: React.FC<OpeningCoverProps> = ({
   return (
     <motion.div
       id="cover-overlay"
-      className="fixed inset-y-0 right-0 w-full md:w-[40%] lg:w-[40%] z-[90] pointer-events-auto min-h-screen overflow-hidden flex flex-col justify-between bg-[#000000] select-none"
+      className="fixed inset-y-0 right-0 w-full md:w-[40%] lg:w-[40%] z-[90] pointer-events-auto min-h-[100dvh] h-[100dvh] overflow-hidden flex flex-col justify-between bg-[#000000] select-none"
       initial={{ y: '0%', opacity: 1 }}
       animate={
         isExiting
@@ -78,7 +78,7 @@ export const OpeningCover: React.FC<OpeningCoverProps> = ({
 
       {/* Top Title Block */}
       <motion.div
-        className="relative z-10 pt-14 sm:pt-16 px-6 text-center"
+        className="relative z-10 pt-[max(3.5rem,env(safe-area-inset-top))] sm:pt-16 px-6 text-center"
         initial={{ opacity: 0, y: 16 }}
         animate={isExiting ? { opacity: 0, y: -20 } : { opacity: 1, y: 0 }}
         transition={{ duration: 0.65, ease: 'easeOut' }}
@@ -93,7 +93,7 @@ export const OpeningCover: React.FC<OpeningCoverProps> = ({
 
       {/* Bottom Guest Salutation & Buka Undangan Button */}
       <motion.div
-        className="relative z-10 pb-14 sm:pb-16 px-8 text-center flex flex-col items-center"
+        className="relative z-10 pb-[max(3.25rem,calc(env(safe-area-inset-bottom)+2.25rem))] sm:pb-16 px-8 text-center flex flex-col items-center"
         initial={{ opacity: 0, y: 20 }}
         animate={isExiting ? { opacity: 0, y: 20 } : { opacity: 1, y: 0 }}
         transition={{ duration: 0.65, delay: isExiting ? 0 : 0.2, ease: 'easeOut' }}

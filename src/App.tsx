@@ -61,7 +61,45 @@ export default function App() {
       setIsMusicPlaying(playing);
     });
 
+    let cleanupGestureRetry: (() => void) | null = null;
+
+    const clearGestureRetry = () => {
+      if (cleanupGestureRetry) {
+        cleanupGestureRetry();
+        cleanupGestureRetry = null;
+      }
+    };
+
+    const attachGestureRetry = () => {
+      clearGestureRetry();
+      const onResumeGesture = () => {
+        clearGestureRetry();
+        if (
+          coverPhaseRef.current !== 'cover' &&
+          !manualPausedRef.current &&
+          !document.hidden
+        ) {
+          void gamelanAudio.start().then((ok) => {
+            setIsMusicPlaying(ok);
+          });
+        }
+      };
+      window.addEventListener('pointerdown', onResumeGesture, {
+        once: true,
+        passive: true,
+      });
+      window.addEventListener('touchstart', onResumeGesture, {
+        once: true,
+        passive: true,
+      });
+      cleanupGestureRetry = () => {
+        window.removeEventListener('pointerdown', onResumeGesture);
+        window.removeEventListener('touchstart', onResumeGesture);
+      };
+    };
+
     const handleLeaveTab = () => {
+      clearGestureRetry();
       if (isMusicPlayingRef.current || gamelanAudio.isPlaying()) {
         pausedByTabLeaveRef.current = true;
         gamelanAudio.pause();
@@ -78,6 +116,9 @@ export default function App() {
         pausedByTabLeaveRef.current = false;
         void gamelanAudio.start().then((ok) => {
           setIsMusicPlaying(ok);
+          if (!ok) {
+            attachGestureRetry();
+          }
         });
       }
     };
@@ -95,6 +136,7 @@ export default function App() {
     window.addEventListener('pageshow', handleReturnTab);
 
     return () => {
+      clearGestureRetry();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', handleLeaveTab);
       window.removeEventListener('pageshow', handleReturnTab);
@@ -180,7 +222,7 @@ export default function App() {
   const showCover = coverPhase !== 'opened';
 
   return (
-    <div className="min-h-screen w-full bg-[#472A1C] relative flex flex-col">
+    <div className="min-h-[100dvh] w-full bg-[#472A1C] relative flex flex-col">
       {gmpQuotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
@@ -197,7 +239,7 @@ export default function App() {
           </span>
         </div>
       )}
-      <div className="min-h-screen w-full relative flex flex-1">
+      <div className="min-h-[100dvh] w-full relative flex flex-1">
       {/* Desktop Sticky Left Showcase Panel (60% width on md+, hidden on mobile — exact Divit 54bd4388 / 132d417b) */}
       <aside className="hidden md:flex md:w-[60%] fixed inset-y-0 left-0 z-10 overflow-hidden bg-[#000000] flex-col justify-end">
         <div className="absolute inset-0">
@@ -228,7 +270,7 @@ export default function App() {
       </aside>
 
       {/* Right Scrollable Invitation Column (40% on desktop, 100% on mobile — exact Divit 3a4b8f62) */}
-      <div className="w-full md:w-[40%] md:ml-[60%] min-h-screen relative z-20 bg-[#472A1C] shadow-[-12px_0_40px_rgba(0,0,0,0.45)]">
+      <div className="w-full md:w-[40%] md:ml-[60%] min-h-[100dvh] relative z-20 bg-[#472A1C] shadow-[-12px_0_40px_rgba(0,0,0,0.45)]">
         {/* Main Invitation Sections in Exact Divit Sequence */}
         <main>
           <MainHero isRevealed={isHeroRevealed} />

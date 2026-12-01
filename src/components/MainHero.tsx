@@ -7,6 +7,9 @@ import {
   JanurKuningSVG,
   JavaneseForestBackdropSVG,
 } from './JavaneseOrnaments';
+import bingkaiJawaImg from '../assets/images/bingkai_jawa_hd.png';
+import rumahJogloImg from '../assets/images/rumah_joglo_hd.png';
+import wayangGununganImg from '../assets/images/wayang_gunungan_hd.png';
 
 interface MainHeroProps {
   isRevealed: boolean;
@@ -40,7 +43,7 @@ export const MainHero: React.FC<MainHeroProps> = ({ isRevealed }) => {
   return (
     <section
       id="open"
-      className="isolate relative min-h-screen w-full overflow-hidden flex flex-col items-center justify-center bg-[#DEC5BC]"
+      className="isolate relative min-h-[100dvh] w-full overflow-hidden flex flex-col items-center justify-center bg-[#DEC5BC]"
     >
       {/* Layer 0: Vintage Sepia-Blush Etched Javanese Woodland Backdrop (sec_03 - sec_16) */}
       <motion.div
@@ -113,7 +116,7 @@ export const MainHero: React.FC<MainHeroProps> = ({ isRevealed }) => {
           }}
         />
         <img
-          src="/src/assets/images/bingkai_jawa_hd.png"
+          src={bingkaiJawaImg}
           alt="Bingkai Adat Jawa"
           referrerPolicy="no-referrer"
           className="relative w-full h-[86%] object-fill drop-shadow-[0_12px_28px_rgba(45,26,12,0.45)]"
@@ -132,7 +135,7 @@ export const MainHero: React.FC<MainHeroProps> = ({ isRevealed }) => {
         transition={{ duration: 1.15, delay: 0.8, ease: REGAL_EASE }}
       >
         <img
-          src="/src/assets/images/rumah_joglo_hd.png"
+          src={rumahJogloImg}
           alt="Rumah Adat Jawa Joglo"
           referrerPolicy="no-referrer"
           className="w-[62vw] max-w-[265px] max-h-[20vh] h-auto object-contain drop-shadow-[0_14px_24px_rgba(45,26,12,0.5)]"
@@ -273,7 +276,7 @@ export const MainHero: React.FC<MainHeroProps> = ({ isRevealed }) => {
       >
         <div className="w-[200%] h-full flex items-center justify-center bg-[#3F2416] bg-jawa-pattern">
           <img
-            src="/src/assets/images/wayang_gunungan_hd.png"
+            src={wayangGununganImg}
             alt="Wayang Gunungan Kiri"
             referrerPolicy="no-referrer"
             className="w-[82%] max-w-[340px] max-h-[82%] object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.65)]"
@@ -297,7 +300,7 @@ export const MainHero: React.FC<MainHeroProps> = ({ isRevealed }) => {
       >
         <div className="w-[200%] -translate-x-1/2 h-full flex items-center justify-center bg-[#3F2416] bg-jawa-pattern">
           <img
-            src="/src/assets/images/wayang_gunungan_hd.png"
+            src={wayangGununganImg}
             alt="Wayang Gunungan Kanan"
             referrerPolicy="no-referrer"
             className="w-[82%] max-w-[340px] max-h-[82%] object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.65)]"

@@ -1,16 +1,9 @@
-const WEDDING_TRACK_URL =
-  '/assets/aistudio/Bruno_Mars_-_Risk_It_All__Official_Music_Video__76e66e9b.mp3';
-
-// Reff ("Say you want the moon, watch me learn to fly...") starts at 00:48
-const REFF_START_SECONDS = 48;
-// Loop smoothly right after final chorus (03:14) back to reff
-const REFF_LOOP_END_SECONDS = 194;
+const WEDDING_TRACK_URL = '/assets/aistudio/bruno_mars_risk_it_all_reff.mp3';
 
 class WeddingTrackAudio {
   private audio: HTMLAudioElement | null = null;
   private isPlayingState = false;
   private volumeValue = 0.7;
-  private hasInitializedReffSeek = false;
   private onPlaybackChange?: (playing: boolean) => void;
 
   public setPlaybackChangeListener(cb: (playing: boolean) => void): void {
@@ -27,30 +20,10 @@ class WeddingTrackAudio {
 
     const el = new Audio(WEDDING_TRACK_URL);
     el.preload = 'auto';
+    el.loop = true;
     el.volume = this.volumeValue;
-
-    el.addEventListener('loadedmetadata', () => {
-      if (!this.hasInitializedReffSeek && el.duration > REFF_START_SECONDS) {
-        el.currentTime = REFF_START_SECONDS;
-        this.hasInitializedReffSeek = true;
-      }
-    });
-
-    el.addEventListener('timeupdate', () => {
-      if (el.currentTime >= REFF_LOOP_END_SECONDS) {
-        el.currentTime = REFF_START_SECONDS;
-        if (this.isPlayingState && el.paused) {
-          void el.play().catch(() => {});
-        }
-      }
-    });
-
-    el.addEventListener('ended', () => {
-      el.currentTime = REFF_START_SECONDS;
-      if (this.isPlayingState) {
-        void el.play().catch(() => {});
-      }
-    });
+    el.setAttribute('playsinline', 'true');
+    el.setAttribute('webkit-playsinline', 'true');
 
     el.addEventListener('play', () => {
       this.isPlayingState = true;
@@ -66,39 +39,32 @@ class WeddingTrackAudio {
     return el;
   }
 
-  private seekToReff(el: HTMLAudioElement): void {
-    if (this.hasInitializedReffSeek) return;
-    if (el.readyState >= 1) {
-      el.currentTime = REFF_START_SECONDS;
-      this.hasInitializedReffSeek = true;
-    } else {
-      const handleMeta = () => {
-        el.currentTime = REFF_START_SECONDS;
-        this.hasInitializedReffSeek = true;
-        el.removeEventListener('loadedmetadata', handleMeta);
-      };
-      el.addEventListener('loadedmetadata', handleMeta);
-    }
-  }
-
-  public async start(): Promise<boolean> {
+  public start(): Promise<boolean> {
     const el = this.ensureAudio();
-    if (!el) return false;
+    if (!el) return Promise.resolve(false);
 
     el.volume = this.volumeValue;
-    this.seekToReff(el);
+    el.loop = true;
 
     try {
-      await el.play();
-      if (!this.hasInitializedReffSeek && el.readyState >= 1) {
-        el.currentTime = REFF_START_SECONDS;
-        this.hasInitializedReffSeek = true;
+      // Invoke play() synchronously inside the user interaction stack for Safari/iOS compatibility
+      const playPromise = el.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        return playPromise
+          .then(() => {
+            this.isPlayingState = true;
+            return true;
+          })
+          .catch(() => {
+            this.isPlayingState = false;
+            return false;
+          });
       }
       this.isPlayingState = true;
-      return true;
+      return Promise.resolve(true);
     } catch {
       this.isPlayingState = false;
-      return false;
+      return Promise.resolve(false);
     }
   }
 

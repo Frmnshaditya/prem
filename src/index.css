@@ -13,14 +13,18 @@
 
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
     font-family: 'Poppins', sans-serif;
     background-color: #472A1C;
     color: #000000;
     overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
     overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 

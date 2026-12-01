@@ -10,6 +10,15 @@ interface MusicPlayerProps {
   onVolumeChange: (val: number) => void;
 }
 
+interface WebkitFullscreenElement extends HTMLElement {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+}
+
+interface WebkitFullscreenDocument extends Document {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+}
+
 const ExpandArrowsSVG: React.FC<{ isFullscreen: boolean }> = ({ isFullscreen }) => (
   <svg
     width="18"
@@ -50,20 +59,53 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
   onTogglePlay,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [canFullscreen, setCanFullscreen] = useState(false);
 
   useEffect(() => {
+    const doc = document as WebkitFullscreenDocument;
+    const docEl = document.documentElement as WebkitFullscreenElement;
+    setCanFullscreen(
+      Boolean(docEl.requestFullscreen || docEl.webkitRequestFullscreen)
+    );
+
     const handleFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      setIsFullscreen(
+        Boolean(doc.fullscreenElement || doc.webkitFullscreenElement)
+      );
     };
     document.addEventListener('fullscreenchange', handleFsChange);
-    return () => document.removeEventListener('fullscreenchange', handleFsChange);
+    document.addEventListener('webkitfullscreenchange', handleFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFsChange);
+      document.removeEventListener('webkitfullscreenchange', handleFsChange);
+    };
   }, []);
 
   const handleToggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      void document.documentElement.requestFullscreen?.().catch(() => {});
+    const doc = document as WebkitFullscreenDocument;
+    const docEl = document.documentElement as WebkitFullscreenElement;
+    const activeEl = doc.fullscreenElement || doc.webkitFullscreenElement;
+
+    if (!activeEl) {
+      try {
+        if (docEl.requestFullscreen) {
+          void Promise.resolve(docEl.requestFullscreen()).catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          void Promise.resolve(docEl.webkitRequestFullscreen()).catch(() => {});
+        }
+      } catch {
+        // Ignore Safari fullscreen restriction
+      }
     } else {
-      void document.exitFullscreen?.().catch(() => {});
+      try {
+        if (doc.exitFullscreen) {
+          void Promise.resolve(doc.exitFullscreen()).catch(() => {});
+        } else if (doc.webkitExitFullscreen) {
+          void Promise.resolve(doc.webkitExitFullscreen()).catch(() => {});
+        }
+      } catch {
+        // Ignore exit fullscreen error
+      }
     }
   };
 
@@ -71,23 +113,25 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
 
   return (
     <motion.div
-      className="fixed bottom-5 right-3.5 z-[80] flex flex-col items-center gap-2.5"
+      className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-3.5 z-[80] flex flex-col items-center gap-2.5"
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45 }}
     >
-      {/* Top Circular Black Fullscreen Button matching screenshot */}
-      <button
-        id="btnFullscreen"
-        type="button"
-        onClick={handleToggleFullscreen}
-        aria-label={isFullscreen ? 'Keluar layar penuh' : 'Layar penuh'}
-        className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#121212]/90 hover:bg-[#000000] text-[#FFFFFF] shadow-[0_3px_12px_rgba(0,0,0,0.35)] transition-transform active:scale-95 cursor-pointer"
-      >
-        <ExpandArrowsSVG isFullscreen={isFullscreen} />
-      </button>
+      {/* Top Circular Black Fullscreen Button (Chrome, Desktop/iPad Safari) */}
+      {canFullscreen && (
+        <button
+          id="btnFullscreen"
+          type="button"
+          onClick={handleToggleFullscreen}
+          aria-label={isFullscreen ? 'Keluar layar penuh' : 'Layar penuh'}
+          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#121212]/90 hover:bg-[#000000] text-[#FFFFFF] shadow-[0_3px_12px_rgba(0,0,0,0.35)] transition-transform active:scale-95 cursor-pointer"
+        >
+          <ExpandArrowsSVG isFullscreen={isFullscreen} />
+        </button>
+      )}
 
-      {/* Bottom Circular Black Music Note Button matching screenshot */}
+      {/* Bottom Circular Black Music Note Button */}
       <button
         type="button"
         onClick={onTogglePlay}
