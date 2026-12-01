@@ -105,8 +105,13 @@
   height: 0;
 }
 
-/* Prevent Tailwind img preflight from clipping Google Maps raster tiles */
-.gm-style img {
-  max-width: none;
+/* Prevent Tailwind img preflight from clipping Leaflet map tiles */
+.leaflet-container img.leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
 }
 
+.leaflet-custom-wedding-pin {
+  background: transparent;
+  border: none;
+}

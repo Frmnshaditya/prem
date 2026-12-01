@@ -34,7 +34,6 @@ export default function App() {
   const [coverPhase, setCoverPhase] = useState<'cover' | 'opening' | 'opened'>('cover');
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [volume, setVolume] = useState(0.7);
-  const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
 
   const coverPhaseRef = useRef(coverPhase);
   const isMusicPlayingRef = useRef(isMusicPlaying);
@@ -48,12 +47,6 @@ export default function App() {
   useEffect(() => {
     isMusicPlayingRef.current = isMusicPlaying;
   }, [isMusicPlaying]);
-
-  useEffect(() => {
-    const handleQuotaExceeded = () => setGmpQuotaExceeded(true);
-    window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
-    return () => window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
-  }, []);
 
   useEffect(() => {
     gamelanAudio.preload();
@@ -223,22 +216,6 @@ export default function App() {
 
   return (
     <div className="min-h-[100dvh] w-full bg-[#472A1C] relative flex flex-col">
-      {gmpQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
-          <span>
-            Google Maps Platform quota reached. If you are the app owner, visit{' '}
-            <a
-              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-semibold text-amber-950 hover:text-amber-800"
-            >
-              maps developer site
-            </a>{' '}
-            for instructions to update your account.
-          </span>
-        </div>
-      )}
       <div className="min-h-[100dvh] w-full relative flex flex-1">
       {/* Desktop Sticky Left Showcase Panel (60% width on md+, hidden on mobile — exact Divit 54bd4388 / 132d417b) */}
       <aside className="hidden md:flex md:w-[60%] fixed inset-y-0 left-0 z-10 overflow-hidden bg-[#000000] flex-col justify-end">

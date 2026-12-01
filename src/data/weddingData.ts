@@ -25,6 +25,10 @@ export interface EventDetail {
   time: string;
   venue: string;
   address: string;
+  coordinates: {
+    lat: number;
+    lng: number;
+  };
   mapsUrl: string;
 }
 
@@ -139,7 +143,8 @@ export const weddingData = {
       time: '08.00 WIB - 10.00 WIB',
       venue: 'Pendopo Ndalem Suryonegoro',
       address: 'Jl. Taman Sari No. 48, Kraton, Kota Yogyakarta, DIY 55133',
-      mapsUrl: 'https://maps.google.com/?q=Taman+Sari+Kraton+Yogyakarta',
+      coordinates: { lat: -7.81007, lng: 110.35944 },
+      mapsUrl: 'https://www.openstreetmap.org/?mlat=-7.81007&mlon=110.35944#map=17/-7.81007/110.35944',
     },
     {
       id: 'resepsi',
@@ -149,7 +154,8 @@ export const weddingData = {
       time: '11.30 WIB - 14.30 WIB',
       venue: 'Pendopo Agung Kraton',
       address: 'Jl. Taman Sari No. 48, Kraton, Kota Yogyakarta, DIY 55133',
-      mapsUrl: 'https://maps.google.com/?q=Pendopo+Agung+Yogyakarta',
+      coordinates: { lat: -7.80528, lng: 110.3642 },
+      mapsUrl: 'https://www.openstreetmap.org/?mlat=-7.80528&mlon=110.36420#map=17/-7.80528/110.36420',
     },
   ] satisfies EventDetail[],
 
