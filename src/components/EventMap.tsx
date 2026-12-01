@@ -4,12 +4,14 @@ import {
   APILoadingStatus,
   Map as GoogleMap,
   Pin,
+  RenderingType,
   useApiLoadingStatus,
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
 import { ExternalLink, MapPin } from 'lucide-react';
 
 interface EventMapProps {
+  mapInstanceId: string;
   venue: string;
   address: string;
   fallbackMapsUrl: string;
@@ -20,10 +22,17 @@ interface LatLngCoords {
   lng: number;
 }
 
+interface ResolvedPlaceCacheEntry {
+  coords: LatLngCoords;
+  googleMapsURI?: string;
+}
+
 const MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+const resolvedPlaceCache: Record<string, ResolvedPlaceCacheEntry> = {};
 
 const EventMapInner: React.FC<EventMapProps & { apiKey: string }> = ({
   apiKey,
+  mapInstanceId,
   venue,
   address,
   fallbackMapsUrl,
@@ -31,10 +40,17 @@ const EventMapInner: React.FC<EventMapProps & { apiKey: string }> = ({
   const apiStatus = useApiLoadingStatus();
   const placesLib = useMapsLibrary('places');
 
-  const [coords, setCoords] = useState<LatLngCoords | null>(null);
-  const [resolvedMapsUri, setResolvedMapsUri] = useState<string>(fallbackMapsUrl);
+  const cacheKey = `${venue}|${address}`;
+  const cachedEntry = resolvedPlaceCache[cacheKey];
+
+  const [coords, setCoords] = useState<LatLngCoords | null>(
+    cachedEntry ? cachedEntry.coords : null
+  );
+  const [resolvedMapsUri, setResolvedMapsUri] = useState<string>(
+    cachedEntry?.googleMapsURI || fallbackMapsUrl
+  );
   const [useEmbedFallback, setUseEmbedFallback] = useState<boolean>(false);
-  const [isSearching, setIsSearching] = useState<boolean>(true);
+  const [isSearching, setIsSearching] = useState<boolean>(!cachedEntry);
 
   useEffect(() => {
     if (
@@ -47,6 +63,26 @@ const EventMapInner: React.FC<EventMapProps & { apiKey: string }> = ({
   }, [apiStatus]);
 
   useEffect(() => {
+    const onQuotaOrAuthFailure = () => {
+      setUseEmbedFallback(true);
+      setIsSearching(false);
+    };
+    window.addEventListener('gmp-quota-exceeded', onQuotaOrAuthFailure);
+    return () => {
+      window.removeEventListener('gmp-quota-exceeded', onQuotaOrAuthFailure);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (resolvedPlaceCache[cacheKey]) {
+      setCoords(resolvedPlaceCache[cacheKey].coords);
+      if (resolvedPlaceCache[cacheKey].googleMapsURI) {
+        setResolvedMapsUri(resolvedPlaceCache[cacheKey].googleMapsURI);
+      }
+      setIsSearching(false);
+      return;
+    }
+
     if (!placesLib?.Place) return;
 
     let cancelled = false;
@@ -88,9 +124,15 @@ const EventMapInner: React.FC<EventMapProps & { apiKey: string }> = ({
               : Number((loc as unknown as { lng?: number }).lng);
 
           if (Number.isFinite(lat) && Number.isFinite(lng)) {
-            setCoords({ lat, lng });
-            if (targetPlace?.googleMapsURI) {
-              setResolvedMapsUri(targetPlace.googleMapsURI);
+            const nextCoords = { lat, lng };
+            const nextUri = targetPlace?.googleMapsURI || undefined;
+            resolvedPlaceCache[cacheKey] = {
+              coords: nextCoords,
+              googleMapsURI: nextUri,
+            };
+            setCoords(nextCoords);
+            if (nextUri) {
+              setResolvedMapsUri(nextUri);
             }
             setIsSearching(false);
             return;
@@ -120,7 +162,7 @@ const EventMapInner: React.FC<EventMapProps & { apiKey: string }> = ({
     return () => {
       cancelled = true;
     };
-  }, [placesLib, venue, address]);
+  }, [placesLib, venue, address, cacheKey]);
 
   const embedSrc = `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(
     apiKey
@@ -144,7 +186,10 @@ const EventMapInner: React.FC<EventMapProps & { apiKey: string }> = ({
     return (
       <>
         <GoogleMap
+          id={mapInstanceId}
           mapId="DEMO_MAP_ID"
+          renderingType={RenderingType.RASTER}
+          mapTypeId="roadmap"
           internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
           defaultCenter={coords}
           defaultZoom={16}
@@ -154,6 +199,7 @@ const EventMapInner: React.FC<EventMapProps & { apiKey: string }> = ({
           fullscreenControl={false}
           zoomControl={true}
           className="w-full h-full"
+          style={{ width: '100%', height: '100%', position: 'relative' }}
         >
           <AdvancedMarker position={coords} title={venue}>
             <Pin

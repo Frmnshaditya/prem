@@ -19,12 +19,23 @@
     color: #000000;
     overflow-x: hidden;
     overflow-x: clip;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   body {
     overflow-x: hidden;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 }
 
@@ -81,17 +92,21 @@
   filter: brightness(1.06);
 }
 
-/* Custom scrollbar for wishes feed */
+/* Keep wishes feed scrollable while hiding visual scrollbar */
+.wishes-scroll {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
 .wishes-scroll::-webkit-scrollbar {
-  width: 5px;
+  display: none;
+  width: 0;
+  height: 0;
 }
 
-.wishes-scroll::-webkit-scrollbar-track {
-  background: rgba(163, 140, 94, 0.12);
-  border-radius: 9999px;
+/* Prevent Tailwind img preflight from clipping Google Maps raster tiles */
+.gm-style img {
+  max-width: none;
 }
 
-.wishes-scroll::-webkit-scrollbar-thumb {
-  background: rgba(163, 140, 94, 0.55);
-  border-radius: 9999px;
-}

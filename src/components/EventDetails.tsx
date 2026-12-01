@@ -16,10 +16,10 @@ export const EventDetails: React.FC = () => {
         <motion.article
           key={event.id}
           className="relative overflow-hidden rounded-[6px] bg-[#FFFCF3] px-5 sm:px-6 py-8 text-center text-[#1F1A17] shadow-xl border border-[#C9A86A]/75"
-          initial={{ opacity: 0, y: 60, scale: 0.93 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.95, delay: idx * 0.1, ease: REVEAL_EASE }}
+          transition={{ duration: 0.8, delay: idx * 0.1, ease: REVEAL_EASE }}
         >
           {/* Subtle vintage etched Javanese floral/woodland backdrop texture matching reference */}
           <div
@@ -66,6 +66,7 @@ export const EventDetails: React.FC = () => {
             {/* Interactive Embedded Google Map */}
             <div className="mt-5">
               <EventMap
+                mapInstanceId={event.id}
                 venue={event.venue}
                 address={event.address}
                 fallbackMapsUrl={event.mapsUrl}
