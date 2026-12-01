@@ -1,0 +1,8 @@
+{
+  "name": "Sekar & Bagas — Undangan Pernikahan Adat Jawa",
+  "description": "Undangan pernikahan digital adat Jawa yang elegan untuk Sekar Arum Kusuma dan Bagas Prakoso Wibowo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

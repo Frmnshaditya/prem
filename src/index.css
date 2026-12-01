@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --divit-sogan: #472A1C;
+    --divit-sogan-mid: #5C4324;
+    --divit-terracotta: #92614B;
+    --divit-gold: #D7BB83;
+    --divit-gold-deep: #A38C5E;
+    --divit-ivory: #FFFCF3;
+    --divit-ink: #000000;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Poppins', sans-serif;
+    background-color: #472A1C;
+    color: #000000;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Exact Font Families Matching divit.id/adat-jawa/ */
+.font-parisienne {
+  font-family: 'Parisienne', cursive;
+}
+
+.font-cormorant {
+  font-family: 'Cormorant Infant', Georgia, serif;
+}
+
+.font-alex {
+  font-family: 'Alex Brush', cursive;
+}
+
+.font-pinyon {
+  font-family: 'Pinyon Script', cursive;
+}
+
+.font-poppins {
+  font-family: 'Poppins', sans-serif;
+}
+
+.font-urbanist {
+  font-family: 'Urbanist', sans-serif;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Divit JAWA-PATTERN subtle brown batik overlay */
+.bg-jawa-pattern {
+  background-color: #472A1C;
+  background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D7BB83' stroke-opacity='0.14' stroke-width='1'%3E%3Cellipse cx='60' cy='30' rx='15' ry='26'/%3E%3Cellipse cx='60' cy='90' rx='15' ry='26'/%3E%3Cellipse cx='30' cy='60' rx='26' ry='15'/%3E%3Cellipse cx='90' cy='60' rx='26' ry='15'/%3E%3Ccircle cx='60' cy='60' r='5'/%3E%3Ccircle cx='0' cy='0' r='5'/%3E%3Ccircle cx='120' cy='0' r='5'/%3E%3Ccircle cx='0' cy='120' r='5'/%3E%3Ccircle cx='120' cy='120' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 150px auto;
+}
+
+/* Divit JAWA-MOTIF-ATAS subtle ivory carved motif backdrop */
+.bg-jawa-ivory-motif {
+  background-color: #FFFCF3;
+  background-image: url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23A38C5E' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M80 12 C95 36, 124 44, 148 80 C124 116, 95 124, 80 148 C65 124, 36 116, 12 80 C36 44, 65 36, 80 12 Z'/%3E%3Ccircle cx='80' cy='80' r='16'/%3E%3Ccircle cx='80' cy='80' r='4'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 160px auto;
+}
+
+/* Exact Divit Gold Gradient Button */
+.btn-divit-gold {
+  background-image: linear-gradient(180deg, #D7BB83 0%, #A38C5E 100%);
+  color: #FFFFFF;
+}
+
+.btn-divit-gold:hover {
+  filter: brightness(1.06);
+}
+
+/* Custom scrollbar for wishes feed */
+.wishes-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.wishes-scroll::-webkit-scrollbar-track {
+  background: rgba(163, 140, 94, 0.12);
+  border-radius: 9999px;
+}
+
+.wishes-scroll::-webkit-scrollbar-thumb {
+  background: rgba(163, 140, 94, 0.55);
+  border-radius: 9999px;
+}
