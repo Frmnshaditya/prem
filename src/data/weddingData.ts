@@ -1,3 +1,5 @@
+import desktopShowcaseHd from '../assets/images/showcase_hd_javanese_1796122877323.jpg';
+
 export interface ParentInfo {
   father: string;
   mother: string;
@@ -74,7 +76,7 @@ export const weddingData = {
 
   // User-supplied prewedding & Javanese portraits
   coverPhoto: '/assets/aistudio/images__20__4e905be5.jpg',
-  desktopShowcasePhoto: '/assets/aistudio/images__15__4a598b87.jpg',
+  desktopShowcasePhoto: desktopShowcaseHd,
   versePhoto: '/assets/aistudio/images__16__d4f1d5db.jpg',
   saveDateSlides: [
     '/assets/aistudio/images__20__4e905be5.jpg',
